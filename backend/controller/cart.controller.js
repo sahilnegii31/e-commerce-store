@@ -1,7 +1,7 @@
 const cartModel = require("../models/cart.model");
 const productModel = require("../models/product.model");
 
-const addToCart = (req, res) => {
+const addToCart = async (req, res) => {
   const id = req.params.id;
   if (!id) {
     return res.status(400).json({
@@ -9,9 +9,29 @@ const addToCart = (req, res) => {
     });
   }
 
-  const product = productModel.findById(id);
+  const product = await productModel.findById(id);
 
-  cartModel.findByIdAndUpdate;
+  if(!product){
+    return res.status(404).json({
+      message : "No Product Found"
+    })
+  }
+
+  const user = req.user._id;
+  const cart = await cartModel.findOne({user : user});
+
+  if(!cart){
+    return res.status(404).json({
+      message : "Cart Not Found"
+    })
+  }
+
+  await cartModel.findOneAndUpdate(cart._id , {
+    $set : {
+      items : cart.items
+    }
+  });
+
 };
 
 const updateCart = async (req, res) => {
@@ -25,13 +45,13 @@ const updateCart = async (req, res) => {
     }
     const product = await productModel.findById(productId);
 
-    if (!product) {
+    if (!productId || !Number.isInteger(quantity) || quantity < 1) {
       return res.status(404).json({
         message: "Product Not Found",
       });
     }
 
-    if (quanitty > product.stock) {
+    if (quantity > product.stock) {
       return res.status(400).json({
         message: "Requested quantity is not available",
       });

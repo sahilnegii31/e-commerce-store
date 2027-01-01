@@ -1,4 +1,4 @@
-const mongoose = required('mongoose');
+const mongoose = require('mongoose');
 
 const cartSchema = new mongoose.Schema({
     user : {
@@ -16,7 +16,9 @@ const cartSchema = new mongoose.Schema({
             },
             quantity : {
                 type : Number,
-                default : 1
+                default : 1,
+                min : 1,
+                required : true,
             }
         }
     ]
